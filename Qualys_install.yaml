@@ -1,0 +1,31 @@
+---
+- name: Install Qualys Cloud Agent
+  hosts: dev-Server_OL8_24_Oct
+  become: true
+  tasks:
+    - name: Copy Qualys Cloud Agent RPM to /tmp
+      copy:
+        src: /var/tmp/QualysCloudAgent-07-Dec-2021.rpm
+        dest: /var/tmp/QualysCloudAgent-07-Dec-2021.rpm
+
+    - name: Install Qualys Cloud Agent RPM
+      yum:
+        name: /var/tmp/QualysCloudAgent-07-Dec-2021.rpm
+        state: present
+
+    - name: Run Qualys Cloud Agent Activation
+      command: /usr/local/qualys/cloud-agent/bin/qualys-cloud-agent.sh ActivationId=8651888e-52d6-4434-9a93-6d0152a1cec9 CustomerId=216c7591-ebc6-4f03-80e6-bd4cf3ecfd41
+
+    - name: Stop Qualys Cloud Agent service
+      service:
+        name: qualys-cloud-agent
+        state: stopped
+
+    - name: Start Qualys Cloud Agent service
+      service:
+        name: qualys-cloud-agent
+        state: started
+
+    - name: Check Qualys Cloud Agent service status
+      command: service qualys-cloud-agent status
+

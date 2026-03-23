@@ -1,0 +1,24 @@
+---
+- name: Remove commented PermitRootLogin yes line from sshd_config
+  hosts: dev_frontend_18_sep_2024
+  become: yes
+  tasks:
+    - name: Create a dated backup of sshd_config before modification
+      ansible.builtin.copy:
+        src: /etc/ssh/sshd_config
+        dest: "/etc/ssh/sshd_config.backup_{{ ansible_date_time.date }}"
+        backup: no
+
+    - name: Delete the commented PermitRootLogin yes line
+      ansible.builtin.lineinfile:
+        path: /etc/ssh/sshd_config
+        state: absent
+        regexp: '^#PermitRootLogin\s+yes'
+        backup: yes
+      notify: Restart SSH
+
+  handlers:
+    - name: Restart SSH
+      ansible.builtin.service:
+        name: sshd
+        state: restarted

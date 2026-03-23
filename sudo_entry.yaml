@@ -1,0 +1,14 @@
+---
+- name: Update sudoers file for svc_paas
+  hosts: dev_db
+  become: true
+  tasks:
+    - name: Add svc_paas to sudoers for oracle access
+      lineinfile:
+        path: /etc/sudoers
+        state: present
+        regexp: '^svc_paas ALL=\(oracle\) ALL$'
+        line: 'svc_paas ALL=(oracle) ALL'
+        # If uncommented, validates the sudoers file before saving the change
+        # validate: 'visudo -cf %s'
+

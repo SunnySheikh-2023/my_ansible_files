@@ -1,0 +1,28 @@
+---
+- name: Playbook to copy a file
+  hosts: Prod_sensu_test
+  become: yes
+  tasks:
+    - name: copy file with owner and permission
+      copy:
+       src: /tmp/sensu-go-agent-6.10.0-7172.x86_64.rpm
+       dest: /tmp
+       owner: root
+       group: root
+       mode: '0655'
+    
+    - name: Install Sensu Package
+      yum:
+       name: /tmp/sensu-go-agent-6.10.0-7172.x86_64.rpm
+       state: present
+
+    - name: copy script to temp 
+      copy: 
+       src: /tmp/sensu-config.sh
+       dest: /tmp
+       owner: root
+       group: root
+       mode: '0655'
+  
+    - name: execute the shell script
+      shell: /tmp/sensu-config.sh     

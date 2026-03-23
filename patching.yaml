@@ -1,0 +1,61 @@
+---
+ - hosts: Dev_WL_Servers_17_Mar_2025
+   become: yes
+   gather_facts: yes
+#   vars_files:
+#   - credentials.yaml
+
+   tasks:
+
+   - name: Install available security updates
+     yum:
+       name: "*" 
+       security: yes
+       state: latest
+       update_cache: yes
+       update_only: yes
+     register: result
+
+#   - name: Show result
+#     debug:
+#       msg: "{{ result }}"
+
+   - name: Get the last 100 lines of yum.log
+     shell: tail -n 100 /var/log/yum.log
+     become: yes
+     become_user: root
+     register: yumlog
+     tags:
+       - checkyumlog
+       - updatepatches
+
+   - name: Printing last 100 lines of yum.log
+     debug:
+       msg: "{{yumlog}}"
+     tags:
+        - checkyumlog
+        - updatepatches
+
+
+   - name: Create Hostname Log File Directory if it is not already present
+     file:
+        path: "/etc/ansible/REMOTE_LOGS/{{ansible_hostname}}"
+        state: directory
+        mode: '0755'
+     delegate_to: localhost
+     tags:
+        - downloadLogs
+        - updatepatches
+
+   - name: Download yum.log , messages.log from remote hosts to Ansible server
+     fetch:
+        src: "/var/log/{{item}}"
+        dest: "/etc/ansible/REMOTE_LOGS/{{ansible_hostname}}/"
+        flat: yes
+     with_items:
+        - 'yum.log'
+     become: yes
+     become_user: root
+     tags:
+        - downloadLogs
+        - updatepatches

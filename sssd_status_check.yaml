@@ -1,0 +1,18 @@
+---
+- name: Check SSSD service on remote servers
+  hosts: test-vault
+  become: yes
+  vars_files:
+    - credentials.yaml
+  tasks:
+    - name: Check if sssd service is running
+      ansible.builtin.systemd:
+        name: sssd
+        state: started
+      register: sssd_status
+      ignore_errors: yes
+
+    - name: Display SSSD service status
+      debug:
+        msg: "SSSD service is {{ 'running' if sssd_status.state == 'started' else 'not running' }} on {{ inventory_hostname }}"
+

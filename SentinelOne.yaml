@@ -1,0 +1,38 @@
+---
+- name: Install and configure SentinelOne
+  hosts:  dev-Server_OL8_22_Oct
+  become: true
+  vars_prompt:
+    - name: "registration_token"
+      prompt: "Enter the SentinelOne registration token"
+      private: no
+
+  tasks:
+    - name: Copy SentinelOne RPM to /var/tmp (Oracle Linux 7)
+      copy:
+        src: /var/tmp/Packages/SentinelAgent-linux-v22-3-1-7-x86-64_linux_v22_3_1_7.rpm
+        dest: /var/tmp/SentinelAgent-linux-v22-3-1-7-x86-64_linux_v22_3_1_7.rpm
+      when: ansible_facts['os_family'] == "RedHat" and ansible_facts['distribution_major_version'] == "7"
+
+    - name: Copy SentinelOne RPM to /var/tmp (Oracle Linux 8)
+      copy:
+        src: /var/tmp/Packages/RHEL-8-Signed_SentinelAgent_Linux_22_3_3_11_x86_64-release-22.3.3.rpm
+        dest: /var/tmp/RHEL-8-Signed_SentinelAgent_Linux_22_3_3_11_x86_64-release-22.3.3.rpm
+      when: ansible_facts['os_family'] == "RedHat" and ansible_facts['distribution_major_version'] == "8"
+
+    - name: Install SentinelOne Agent (Oracle Linux 7)
+      command: rpm -i --nodigest /var/tmp/SentinelAgent-linux-v22-3-1-7-x86-64_linux_v22_3_1_7.rpm
+      when: ansible_facts['os_family'] == "RedHat" and ansible_facts['distribution_major_version'] == "7"
+
+    - name: Install SentinelOne Agent (Oracle Linux 8)
+      command: rpm -i --nodigest /var/tmp/RHEL-8-Signed_SentinelAgent_Linux_22_3_3_11_x86_64-release-22.3.3.rpm
+      when: ansible_facts['os_family'] == "RedHat" and ansible_facts['distribution_major_version'] == "8"
+
+    - name: Run SentinelOne registration
+      command: /opt/sentinelone/bin/sentinelctl management token set {{ registration_token }}
+
+    - name: Start SentinelOne service
+      service:
+        name: sentineld
+        state: started
+
